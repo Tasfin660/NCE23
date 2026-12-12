@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/*
+ * The design contract forbids box shadows. HeroUI v3 drives elevation through
+ * raw tokens that components reference directly (for example
+ * `box-shadow: var(--overlay-shadow)`), so those are neutralized here rather
+ * than the unrelated `--shadow-*` aliases. Borders carry the hierarchy.
+ */
+:root,
+.light,
+.dark,
+[data-theme="light"],
+[data-theme="dark"] {
+	--surface-shadow: none;
+	--overlay-shadow: none;
+	--field-shadow: none;
+	--input-autofill-shadow: none;
+	--textarea-autofill-shadow: none;
+}
+
+/* DM Sans is loaded by next/font and exposed as --font-dm-sans. Register it as
+   the default sans stack so every utility that uses `font-sans` follows it. */
+@theme inline {
+	--font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Sidebar width is driven by a single attribute on <html>, set before first
+   paint by an inline script. The desktop sidebar never needs JS to size itself,
+   so there is no hydration flash and no layout jump. */
+:root {
+	--sidebar-width: 16rem;
+}
+
+:root[data-sidebar="collapsed"] {
+	--sidebar-width: 4rem;
+}
+
+/*
+ * Collapsed-sidebar visibility is expressed purely in CSS, keyed on the
+ * <html data-sidebar> attribute. The server and the client therefore render
+ * byte-identical markup for the sidebar; only the attribute (set before first
+ * paint) changes what is visible. This removes any possibility of a hydration
+ * mismatch or post-mount layout correction.
+ */
+/*
+ * Collapsed-sidebar layout.
+ *
+ * The sidebar markup is identical for SSR and client (no preference branching),
+ * so these rules are the only thing that changes on collapse. Widths and
+ * padding are declared as custom properties so the transitions animate the
+ * same values the browser lays out.
+ *
+ * Labels are removed from the flow with `display: none` only *after* fading:
+ * transitioning `display` is not animatable, so instead we let the wrapper
+ * collapse via max-width. Text never wraps (whitespace-nowrap) and is hidden
+ * with overflow-hidden, so nothing is clipped mid-glyph.
+ */
+/*
+ * Collapsed-sidebar layout.
+ *
+ * Keyed on the `[data-sidebar]` attribute set before first paint. Labels carry
+ * a real `data-sidebar-label` attribute (not a class), so these selectors
+ * actually match. Collapsing removes the label from the flex flow entirely via
+ * `flex-basis: 0`, `min-width: 0`, `max-width: 0` and `overflow: hidden`; opacity
+ * is only a visual fade on top of that.
+ */
+[data-sidebar-label] {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	transition:
+		opacity 120ms ease-out,
+		max-width 200ms ease-out;
+	max-width: 12rem;
+}
+
+/* Only the desktop sidebar responds to the collapsed attribute; the mobile
+   drawer always shows full labels. */
+@media (min-width: 64rem) {
+	[data-sidebar="collapsed"] [data-sidebar-label] {
+		/* Remove the label from flex flow completely. Zero basis + zero max-width
+		   collapses it to zero whether the parent is flex or block. */
+		opacity: 0;
+		flex: 0 0 0px;
+		min-width: 0;
+		max-width: 0;
+		margin: 0;
+		padding: 0;
+		pointer-events: none;
+	}
+
+	[data-sidebar="collapsed"] [data-sidebar-row],
+	[data-sidebar="collapsed"] [data-sidebar-header],
+	[data-sidebar="collapsed"] [data-sidebar-section-heading],
+	[data-sidebar="collapsed"] [data-sidebar-footer] {
+		justify-content: center;
+		gap: 0;
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	[data-sidebar="collapsed"] [data-sidebar-header] {
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+}
+
+/* Sidebar toggle icon: both icons are always in the DOM (so SSR and client
+   agree); CSS reveals the relevant one for the current state. */
+[data-sidebar-icon="collapsed"] {
+	display: none;
+}
+
+[data-sidebar="collapsed"] [data-sidebar-icon="collapsed"] {
+	display: block;
+}
+
+[data-sidebar="collapsed"] [data-sidebar-icon="expanded"] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-sidebar-label] {
+		transition: none;
+	}
+}
+
+/* Mobile drawer entrance. Kept tiny and disabled for reduced-motion users. */
+@keyframes nce-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes nce-slide-in-left {
+	from {
+		opacity: 0;
+		transform: translateX(-1rem);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+.nce-drawer-backdrop {
+	animation: nce-fade-in 150ms ease-out;
+}
+
+.nce-drawer-panel {
+	animation: nce-slide-in-left 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nce-drawer-backdrop,
+	.nce-drawer-panel {
+		animation: none;
+	}
+}
