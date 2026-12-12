@@ -7,6 +7,11 @@ import { env } from "@/lib/env";
 // Single-administrator deployment: credentials come from the environment and
 // there is no users table. Sessions are JWTs so no database is needed for auth.
 export const authOptions: NextAuthOptions = {
+	// NextAuth v4 reads NEXTAUTH_SECRET by default; wire the app's AUTH_SECRET in
+	// explicitly so one variable drives sessions everywhere. Use `||` (not `??`)
+	// so a present-but-empty value (e.g. a blank `AUTH_SECRET=` line) falls back
+	// to NEXTAUTH_SECRET. Resolved at runtime so builds without it still work.
+	secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
 	session: {
 		strategy: "jwt",
 		maxAge: 60 * 60 * 12,
