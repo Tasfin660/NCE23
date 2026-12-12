@@ -25,6 +25,7 @@ export function AdminTextField({
 }) {
 	return (
 		<TextField
+			defaultValue={defaultValue}
 			fullWidth
 			isInvalid={Boolean(error)}
 			isRequired={required}
@@ -32,11 +33,7 @@ export function AdminTextField({
 			type={type}
 		>
 			<Label>{label}</Label>
-			<Input
-				autoComplete={autoComplete}
-				defaultValue={defaultValue}
-				placeholder={placeholder}
-			/>
+			<Input autoComplete={autoComplete} placeholder={placeholder} />
 			{error ? <FieldError>{error}</FieldError> : description ? <Description>{description}</Description> : null}
 		</TextField>
 	);
@@ -60,9 +57,9 @@ export function AdminTextAreaField({
 	description?: string;
 }) {
 	return (
-		<TextField fullWidth isInvalid={Boolean(error)} name={name}>
+		<TextField defaultValue={defaultValue} fullWidth isInvalid={Boolean(error)} name={name}>
 			<Label>{label}</Label>
-			<TextArea defaultValue={defaultValue} placeholder={placeholder} rows={rows} />
+			<TextArea placeholder={placeholder} rows={rows} />
 			{error ? <FieldError>{error}</FieldError> : description ? <Description>{description}</Description> : null}
 		</TextField>
 	);
