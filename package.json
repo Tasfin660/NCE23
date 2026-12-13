@@ -2,6 +2,9 @@
 	"name": "nce-resource-hub",
 	"version": "0.1.0",
 	"private": true,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"dev": "next dev",
 		"build": "next build",
@@ -44,7 +47,6 @@
 		"eslint": "^10",
 		"eslint-config-next": "16.5.1",
 		"pg": "^8.23.1",
-		"playwright": "^1.66.0",
 		"postcss": "^8.5.34",
 		"tailwindcss": "4.3.3",
 		"tsx": "^4.23.15",

@@ -15,7 +15,7 @@ export default async function LoginPage() {
 	}
 
 	return (
-		<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
+		<main className="flex h-dvh w-full items-center justify-center overflow-y-auto bg-background px-4 py-12 md:h-auto md:min-h-0 md:flex-1">
 			<div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-8">
 				<div className="mb-6 flex flex-col gap-1">
 					<h1 className="text-lg font-semibold text-foreground">

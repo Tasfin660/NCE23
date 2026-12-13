@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 
-import { Providers } from "./providers";
 import "./globals.css";
+import { Providers } from "./providers";
 
 const dmSans = DM_Sans({
 	variable: "--font-dm-sans",
@@ -26,16 +26,25 @@ try {
 } catch (e) {}
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
 	return (
-		<html className={dmSans.variable} data-sidebar="expanded" lang="en" suppressHydrationWarning>
+		<html
+			className={dmSans.variable}
+			data-sidebar="expanded"
+			lang="en"
+			suppressHydrationWarning
+		>
 			<head>
 				<script
 					// Inline so it executes before the first paint.
 					dangerouslySetInnerHTML={{ __html: sidebarPreferenceScript }}
 				/>
 			</head>
-			<body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+			<body className="flex h-dvh items-center justify-center overflow-hidden bg-background font-sans text-foreground antialiased">
 				<Providers>{children}</Providers>
 			</body>
 		</html>

@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Button } from "@heroui/react";
 import {
 	BookOpen,
@@ -14,6 +11,9 @@ import {
 	Wrench,
 	X,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 import type { PublicCourse } from "@/lib/queries";
 import { ThemeToggle } from "./theme-toggle";
@@ -35,7 +35,9 @@ function readCollapsed(): boolean {
 }
 
 function writeCollapsed(collapsed: boolean) {
-	document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "expanded";
+	document.documentElement.dataset.sidebar = collapsed
+		? "collapsed"
+		: "expanded";
 	try {
 		window.localStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0");
 	} catch {
@@ -72,7 +74,7 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 
 	return (
 		<>
-			<header className="flex items-center justify-between gap-3 border-border border-b bg-background px-4 py-3 lg:hidden">
+			<header className="flex items-center justify-between gap-3 border-border border-b bg-surface-secondary px-4 py-3 lg:hidden">
 				<div className="flex items-center gap-2">
 					<Button
 						isIconOnly
@@ -98,7 +100,7 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 						type="button"
 						onClick={() => setDrawerOpenFor(null)}
 					/>
-					<aside className="nce-drawer-panel absolute top-0 left-0 flex h-full w-72 flex-col border-border border-r bg-surface">
+					<aside className="nce-drawer-panel absolute top-0 left-0 flex h-full w-72 flex-col overflow-hidden border-border border-r bg-surface-secondary">
 						<div className="flex h-14 items-center justify-between px-4">
 							<span className="font-semibold text-sm">NCE Resource Hub</span>
 							<Button
@@ -120,7 +122,7 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 
 			<aside
 				aria-label="Course navigation"
-				className="hidden basis-[var(--sidebar-width)] flex-col overflow-hidden border-border border-r bg-surface transition-[flex-basis,width] duration-200 ease-out motion-reduce:transition-none lg:flex lg:shrink-0"
+				className="hidden h-full basis-[var(--sidebar-width)] flex-col overflow-hidden border-border border-r bg-surface-secondary transition-[flex-basis,width] duration-200 ease-out motion-reduce:transition-none lg:flex lg:shrink-0"
 				style={{ width: "var(--sidebar-width)" }}
 			>
 				<div
@@ -143,8 +145,16 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 					>
 						{/* Both icons render so SSR and hydration match; CSS shows the
 						    correct one based on the pre-paint data-sidebar attribute. */}
-						<PanelLeftClose aria-hidden data-sidebar-icon="expanded" size={16} />
-						<PanelLeftOpen aria-hidden data-sidebar-icon="collapsed" size={16} />
+						<PanelLeftClose
+							aria-hidden
+							data-sidebar-icon="expanded"
+							size={16}
+						/>
+						<PanelLeftOpen
+							aria-hidden
+							data-sidebar-icon="collapsed"
+							size={16}
+						/>
 					</Button>
 				</div>
 				<SidebarNav activeSlug={activeSlug} groups={groups} />
@@ -152,7 +162,10 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 					className="flex h-12 items-center justify-between gap-2 overflow-hidden border-border border-t px-3"
 					data-sidebar-footer
 				>
-					<span className="overflow-hidden whitespace-nowrap text-muted text-xs" data-sidebar-label="">
+					<span
+						className="overflow-hidden whitespace-nowrap text-muted text-xs"
+						data-sidebar-label=""
+					>
 						Theme
 					</span>
 					<ThemeToggle />
@@ -172,7 +185,10 @@ function SidebarNav({
 	mobile?: boolean;
 }) {
 	return (
-		<nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 pb-4" aria-label="Courses">
+		<nav
+			className="scrollbar-none min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-4"
+			aria-label="Courses"
+		>
 			<CourseSection
 				activeSlug={activeSlug}
 				courses={groups.theory}
@@ -203,7 +219,9 @@ const COURSE_TINTS = [
 ] as const;
 
 function tintFor(course: PublicCourse, index: number) {
-	const seed = course.code.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+	const seed = course.code
+		.split("")
+		.reduce((sum, char) => sum + char.charCodeAt(0), 0);
 	return COURSE_TINTS[(seed + index) % COURSE_TINTS.length];
 }
 
@@ -232,7 +250,9 @@ function CourseSection({
 				className="mb-1 flex h-6 items-center gap-2 px-2 text-muted"
 				data-sidebar-section-heading
 			>
-				<span className="flex shrink-0 items-center justify-center">{icon}</span>
+				<span className="flex shrink-0 items-center justify-center">
+					{icon}
+				</span>
 				<span
 					className="overflow-hidden font-medium text-xs uppercase tracking-wide"
 					data-sidebar-label={labelAttr}
@@ -250,8 +270,8 @@ function CourseSection({
 							aria-current={active ? "page" : undefined}
 							className={`flex h-8 min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors ${
 								active
-									? "bg-default font-medium text-foreground"
-									: "text-muted hover:bg-surface-secondary hover:text-foreground"
+									? "border border-border bg-surface font-medium text-foreground"
+									: "text-muted hover:bg-surface hover:text-foreground"
 							}`}
 							data-sidebar-row
 							href={`/courses/${course.slug}`}

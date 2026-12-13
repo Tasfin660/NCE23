@@ -25,6 +25,17 @@
 	--font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Hide the scrollbar while keeping native scrolling. Used by the contained
+   workspace shell so the app reads as a single calm surface. */
+.scrollbar-none {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+	display: none;
+}
+
 /* Sidebar width is driven by a single attribute on <html>, set before first
    paint by an inline script. The desktop sidebar never needs JS to size itself,
    so there is no hydration flash and no layout jump. */

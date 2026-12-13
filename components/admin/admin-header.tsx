@@ -27,7 +27,10 @@ export function AdminHeader() {
 					<LayoutList aria-hidden size={14} />
 					Courses
 				</Link>
-				<Link className="text-muted text-sm transition-colors hover:text-foreground" href="/">
+				<Link
+					className="text-muted text-sm transition-colors hover:text-foreground"
+					href="/"
+				>
 					View site
 				</Link>
 			</div>
