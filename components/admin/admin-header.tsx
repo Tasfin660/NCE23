@@ -1,47 +1,41 @@
 "use client";
 
-import { Button } from "@heroui/react";
-import { LayoutList, LogOut } from "lucide-react";
+import { ArrowRightFromSquare } from "@gravity-ui/icons";
+import { Button, buttonVariants, Separator } from "@heroui/react";
 import { signOut } from "next-auth/react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { default as Link, default as NextLink } from "next/link";
+import Logo from "../logo";
+import { ThemeToggle } from "../theme-toggle";
 
 export function AdminHeader() {
-	const pathname = usePathname();
+  return (
+    <header className="bg-surface flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <Link
+        className="flex shrink-0 items-center gap-x-1.5 text-sm font-semibold"
+        href="/admin"
+      >
+        <Logo className="size-4" />
+        NCE Admin
+      </Link>
 
-	return (
-		<header className="flex items-center justify-between gap-4 border-border border-b bg-surface px-4 py-3 sm:px-6">
-			<div className="flex min-w-0 items-center gap-4">
-				<Link className="shrink-0 font-semibold text-sm" href="/admin">
-					NCE Admin
-				</Link>
-				<Link
-					aria-current={pathname === "/admin" ? "page" : undefined}
-					className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm transition-colors ${
-						pathname === "/admin"
-							? "bg-default font-medium text-foreground"
-							: "text-muted hover:bg-surface-secondary hover:text-foreground"
-					}`}
-					href="/admin"
-				>
-					<LayoutList aria-hidden size={14} />
-					Courses
-				</Link>
-				<Link
-					className="text-muted text-sm transition-colors hover:text-foreground"
-					href="/"
-				>
-					View site
-				</Link>
-			</div>
-			<Button
-				size="sm"
-				variant="ghost"
-				onPress={() => void signOut({ callbackUrl: "/admin/login" })}
-			>
-				<LogOut aria-hidden size={14} />
-				Sign out
-			</Button>
-		</header>
-	);
+      <div className="flex min-w-0 items-center gap-4">
+        <ThemeToggle />
+        <NextLink
+          href="/"
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
+        >
+          Home
+        </NextLink>
+        <Separator orientation="vertical" className="my-auto h-6" />
+        <Button
+          size="sm"
+          variant="ghost"
+          onPress={() => void signOut({ callbackUrl: "/admin/login" })}
+        >
+          <ArrowRightFromSquare aria-hidden />
+          <p className="hidden sm:inline">Sign out</p>
+        </Button>
+      </div>
+    </header>
+  );
 }

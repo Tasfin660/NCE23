@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation'
 
-import { AdminFeedbackProvider } from "@/components/admin/feedback";
-import { isAdmin } from "@/lib/auth-guard.server";
+import { AdminFeedbackProvider } from '@/components/admin/feedback'
+import { isAdmin } from '@/lib/auth-guard.server'
 
 /**
  * Guards every admin page below /admin except /admin/login. The check runs on
@@ -12,20 +12,22 @@ import { isAdmin } from "@/lib/auth-guard.server";
  * public site so it never stretches edge-to-edge or scrolls at the page level.
  */
 export default async function ProtectedAdminLayout({
-	children,
+	children
 }: {
-	children: React.ReactNode;
+	children: React.ReactNode
 }) {
-	const admin = await isAdmin();
+	const admin = await isAdmin()
 	if (!admin) {
-		redirect("/admin/login");
+		redirect('/admin/login')
 	}
 
 	return (
 		<AdminFeedbackProvider>
-			<div className="mx-auto flex h-dvh w-full max-w-[1600px] flex-col overflow-hidden bg-surface md:h-[calc(100dvh-2rem)] md:rounded-3xl md:border md:border-border lg:h-[calc(100dvh-4rem)] lg:max-w-[calc(1600px-3rem)]">
-				{children}
+			<div className="w-full md:p-6 lg:p-12">
+				<div className="bg-surface md:border-border mx-auto flex h-dvh w-full max-w-7xl flex-col overflow-hidden md:h-[calc(100dvh-3rem)] md:rounded-3xl md:border-2 lg:h-[calc(100dvh-8rem)]">
+					{children}
+				</div>
 			</div>
 		</AdminFeedbackProvider>
-	);
+	)
 }

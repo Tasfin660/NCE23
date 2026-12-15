@@ -2,14 +2,14 @@ import {
 	ArrowUpRight,
 	ExternalLink,
 	FileText,
-	Folder,
 	Image as ImageIcon,
 	Presentation,
-	Video,
-} from "lucide-react";
-import { createElement, type ComponentType } from "react";
+	Video
+} from 'lucide-react'
+import { createElement, type ComponentType } from 'react'
 
-import type { ResourceRow } from "@/lib/queries";
+import type { ResourceRow } from '@/lib/queries'
+import FolderIcon from './folder-icon'
 
 /*
  * Icon components are module-level constants. `createElement` renders them
@@ -22,22 +22,28 @@ const RESOURCE_ICONS = {
 	slides: Presentation,
 	video: Video,
 	image: ImageIcon,
-	file: FileText,
-} satisfies Record<string, ComponentType<{ size?: number; "aria-hidden"?: boolean }>>;
+	file: FileText
+} satisfies Record<
+	string,
+	ComponentType<{ 'size'?: number; 'aria-hidden'?: boolean }>
+>
 
-type IconKey = keyof typeof RESOURCE_ICONS;
+type IconKey = keyof typeof RESOURCE_ICONS
 
 function iconKey(resource: ResourceRow): IconKey {
-	if (resource.kind === "link") return "external";
-	const key = (resource.fileType ?? "").trim().toLowerCase();
-	if (key === "pdf" || key === "slides" || key === "video" || key === "image") {
-		return key;
+	if (resource.kind === 'link') return 'external'
+	const key = (resource.fileType ?? '').trim().toLowerCase()
+	if (key === 'pdf' || key === 'slides' || key === 'video' || key === 'image') {
+		return key
 	}
-	return "file";
+	return 'file'
 }
 
 function resourceIcon(resource: ResourceRow, size: number) {
-	return createElement(RESOURCE_ICONS[iconKey(resource)], { "aria-hidden": true, size });
+	return createElement(RESOURCE_ICONS[iconKey(resource)], {
+		'aria-hidden': true,
+		size
+	})
 }
 
 /**
@@ -47,39 +53,46 @@ function resourceIcon(resource: ResourceRow, size: number) {
  * shown when the resource actually has one (General means "no section").
  */
 function metaParts(resource: ResourceRow): string[] {
-	const type = resource.fileType?.trim();
+	const type = resource.fileType?.trim()
 
-	if (resource.kind === "link") {
-		return resource.section ? [type || "Link", `Section ${resource.section.toUpperCase()}`] : [type || "Link"];
+	if (resource.kind === 'link') {
+		return resource.section
+			? [type || 'Link', `Section ${resource.section.toUpperCase()}`]
+			: [type || 'Link']
 	}
 
-	const parts = [type || "File"];
-	if (resource.section) parts.push(`Section ${resource.section.toUpperCase()}`);
-	return parts;
+	const parts = [type || 'File']
+	if (resource.section) parts.push(`Section ${resource.section.toUpperCase()}`)
+	return parts
 }
 
-function MetaText({ resource, className }: { resource: ResourceRow; className?: string }) {
-	const parts = metaParts(resource);
+function MetaText({
+	resource,
+	className
+}: {
+	resource: ResourceRow
+	className?: string
+}) {
+	const parts = metaParts(resource)
 
 	return (
 		<span
-			className={`flex min-w-0 items-baseline gap-1.5 overflow-hidden text-muted text-xs ${className ?? ""}`}
-		>
+			className={`text-muted flex min-w-0 items-baseline gap-1.5 overflow-hidden text-xs ${className ?? ''}`}>
 			<span className="truncate">{parts[0]}</span>
 			{parts.length > 1 ? (
 				<>
-					<span aria-hidden className="shrink-0 text-muted/50">
+					<span aria-hidden className="text-muted/50 shrink-0">
 						·
 					</span>
 					<span className="truncate">{parts[1]}</span>
 				</>
 			) : null}
 		</span>
-	);
+	)
 }
 
 function itemCountLabel(count: number) {
-	return count === 1 ? "1 item" : `${count} items`;
+	return count === 1 ? '1 item' : `${count} items`
 }
 
 /*
@@ -88,62 +101,74 @@ function itemCountLabel(count: number) {
  * whether it has a description.
  */
 const gridCardClass =
-	"group flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-border-secondary hover:bg-surface-secondary/40";
+	'group flex h-full flex-col gap-3 rounded-2xl bg-surface p-4 text-left transition-colors hover:bg-surface-hover'
 
 const listRowClass =
-	"group flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5 text-left transition-colors hover:border-border-secondary hover:bg-surface-secondary/40";
+	'group flex items-center gap-3 rounded-2xl bg-surface px-3 py-2.5 text-left transition-colors hover:bg-surface-hover'
 
 const iconButtonClass =
-	"flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-secondary text-muted transition-colors group-hover:border-border-secondary";
+	'flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-surface-secondary text-muted transition-colors group-hover:border-border-secondary'
 
 const listIconClass =
-	"flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-secondary text-muted";
+	'flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-border bg-surface-secondary text-muted transition-colors group-hover:border-border-secondary'
 
 type FolderCardProps = {
-	name: string;
-	childCount: number;
-	onOpen: () => void;
-};
+	name: string
+	childCount: number
+	onOpen: () => void
+}
 
 export function ResourceGridCard({ resource }: { resource: ResourceRow }) {
 	return (
-		<a className={gridCardClass} href={resource.url} rel="noopener noreferrer" target="_blank">
+		<a
+			className={gridCardClass}
+			href={resource.url}
+			rel="noopener noreferrer"
+			target="_blank">
 			<div className="flex items-start justify-between gap-2">
 				<span className={iconButtonClass}>{resourceIcon(resource, 20)}</span>
 				<ArrowUpRight
 					aria-hidden
-					className="mt-1 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100"
+					className="text-muted mt-1 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
 					size={16}
 				/>
 			</div>
 			<div className="flex min-w-0 flex-col gap-1">
-				<span className="line-clamp-2 font-medium text-foreground text-sm leading-snug">
+				<span className="text-foreground line-clamp-2 text-sm leading-snug font-medium">
 					{resource.title}
 				</span>
 				<MetaText resource={resource} />
 			</div>
 			{resource.description ? (
-				<span className="line-clamp-2 text-muted text-xs leading-relaxed">{resource.description}</span>
+				<span className="text-muted line-clamp-2 text-xs leading-relaxed">
+					{resource.description}
+				</span>
 			) : null}
 		</a>
-	);
+	)
 }
 
 export function ResourceListRow({ resource }: { resource: ResourceRow }) {
 	return (
-		<a className={listRowClass} href={resource.url} rel="noopener noreferrer" target="_blank">
+		<a
+			className={listRowClass}
+			href={resource.url}
+			rel="noopener noreferrer"
+			target="_blank">
 			<span className={listIconClass}>{resourceIcon(resource, 16)}</span>
 			<span className="flex min-w-0 flex-1 flex-col">
-				<span className="truncate font-medium text-foreground text-sm">{resource.title}</span>
+				<span className="text-foreground truncate text-sm font-medium">
+					{resource.title}
+				</span>
 				<MetaText resource={resource} />
 			</span>
 			<ArrowUpRight
 				aria-hidden
-				className="shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100"
+				className="text-muted shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
 				size={15}
 			/>
 		</a>
-	);
+	)
 }
 
 export function FolderGridCard({ name, childCount, onOpen }: FolderCardProps) {
@@ -151,27 +176,33 @@ export function FolderGridCard({ name, childCount, onOpen }: FolderCardProps) {
 		<button className={gridCardClass} type="button" onClick={onOpen}>
 			<div className="flex items-start justify-between gap-2">
 				<span className={`${iconButtonClass} text-accent`}>
-					<Folder aria-hidden size={20} />
+					<FolderIcon aria-hidden className="size-4.5" />
 				</span>
 			</div>
 			<div className="flex min-w-0 flex-col gap-1">
-				<span className="line-clamp-2 font-medium text-foreground text-sm leading-snug">{name}</span>
+				<span className="text-foreground line-clamp-2 text-sm leading-snug font-medium">
+					{name}
+				</span>
 				<span className="text-muted text-xs">{itemCountLabel(childCount)}</span>
 			</div>
 		</button>
-	);
+	)
 }
 
 export function FolderListRow({ name, childCount, onOpen }: FolderCardProps) {
 	return (
 		<button className={`${listRowClass} w-full`} type="button" onClick={onOpen}>
 			<span className={`${listIconClass} text-accent`}>
-				<Folder aria-hidden size={16} />
+				<FolderIcon aria-hidden className="size-4.5" />
 			</span>
 			<span className="flex min-w-0 flex-1 flex-col">
-				<span className="truncate font-medium text-foreground text-sm">{name}</span>
-				<span className="truncate text-muted text-xs">{itemCountLabel(childCount)}</span>
+				<span className="text-foreground truncate text-sm font-medium">
+					{name}
+				</span>
+				<span className="text-muted truncate text-xs">
+					{itemCountLabel(childCount)}
+				</span>
 			</span>
 		</button>
-	);
+	)
 }

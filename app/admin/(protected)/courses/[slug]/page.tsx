@@ -1,56 +1,55 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { ArrowLeft } from 'lucide-react'
+import { notFound } from 'next/navigation'
 
-import { AdminHeader } from "@/components/admin/admin-header";
-import { CourseContentManager } from "@/components/admin/course-content-manager";
+import { AdminHeader } from '@/components/admin/admin-header'
+import { CourseContentManager } from '@/components/admin/course-content-manager'
 import {
 	getCourseForAdminBySlug,
-	getCourseTreeForAdmin,
-} from "@/lib/admin-queries";
+	getCourseTreeForAdmin
+} from '@/lib/admin-queries'
+import { Link } from '@heroui/react'
 
 export async function generateMetadata({
-	params,
+	params
 }: {
-	params: Promise<{ slug: string }>;
+	params: Promise<{ slug: string }>
 }) {
-	const { slug } = await params;
-	return { title: `Manage ${slug.toUpperCase()} · NCE Admin` };
+	const { slug } = await params
+	return { title: `Manage ${slug.toUpperCase()} · NCE Admin` }
 }
 
 export default async function AdminCoursePage({
-	params,
+	params
 }: {
-	params: Promise<{ slug: string }>;
+	params: Promise<{ slug: string }>
 }) {
-	const { slug } = await params;
+	const { slug } = await params
 
-	const course = await getCourseForAdminBySlug(slug);
-	if (!course) notFound();
+	const course = await getCourseForAdminBySlug(slug)
+	if (!course) notFound()
 
-	const { folders, resources } = await getCourseTreeForAdmin(course.id);
+	const { folders, resources } = await getCourseTreeForAdmin(course.id)
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col bg-background">
+		<div className="bg-background flex min-h-0 flex-1 flex-col">
 			<AdminHeader />
-			<main className="scrollbar-none w-full flex-1 overflow-y-auto">
+			<main className="w-full flex-1 scrollbar-none overflow-y-auto">
 				<div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
 					<div className="mb-6 flex flex-col gap-2">
 						<Link
-							className="inline-flex items-center gap-1 text-muted text-sm hover:text-foreground"
-							href="/admin"
-						>
+							className="text-muted hover:text-foreground inline-flex items-center gap-1 text-sm"
+							href="/admin">
 							<ArrowLeft aria-hidden size={14} />
 							All courses
 						</Link>
 						<div className="flex flex-wrap items-baseline gap-2">
-							<h1 className="font-semibold text-xl">{course.code}</h1>
+							<h1 className="text-xl font-semibold">{course.code}</h1>
 							<span className="text-muted text-sm">{course.name}</span>
 							<Link
-								className="text-muted text-sm underline-offset-2 hover:text-foreground hover:underline"
-								href={`/courses/${course.slug}`}
-							>
+								className="text-muted hover:text-foreground ml-auto text-sm underline-offset-2 hover:underline"
+								href={`/courses/${course.slug}`}>
 								View public page
+								<Link.Icon />
 							</Link>
 						</div>
 					</div>
@@ -64,5 +63,5 @@ export default async function AdminCoursePage({
 				</div>
 			</main>
 		</div>
-	);
+	)
 }

@@ -1,0 +1,11 @@
+{
+	"printWidth": 80,
+	"useTabs": true,
+	"semi": false,
+	"singleQuote": true,
+	"quoteProps": "consistent",
+	"trailingComma": "none",
+	"bracketSpacing": true,
+	"bracketSameLine": true,
+	"plugins": ["prettier-plugin-tailwindcss"]
+}

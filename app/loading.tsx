@@ -1,4 +1,4 @@
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react'
 
 /**
  * Root loading UI. Shown while a route segment streams in. Minimal and calm to
@@ -9,5 +9,5 @@ export default function Loading() {
 		<div className="flex h-dvh w-full items-center justify-center">
 			<Spinner aria-label="Loading" />
 		</div>
-	);
+	)
 }

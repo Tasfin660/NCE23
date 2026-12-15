@@ -1,7 +1,7 @@
-"use client";
+'use client'
 
-import { Button, Modal } from "@heroui/react";
-import { TriangleAlert } from "lucide-react";
+import { Button, Modal } from '@heroui/react'
+import { TriangleAlert } from 'lucide-react'
 
 /**
  * Explicit confirmation for destructive operations. The `consequences` copy is
@@ -12,17 +12,17 @@ export function ConfirmDialog({
 	onOpenChange,
 	title,
 	consequences,
-	confirmLabel = "Delete",
+	confirmLabel = 'Delete',
 	onConfirm,
-	pending = false,
+	pending = false
 }: {
-	isOpen: boolean;
-	onOpenChange: (open: boolean) => void;
-	title: string;
-	consequences: string;
-	confirmLabel?: string;
-	onConfirm: () => void;
-	pending?: boolean;
+	isOpen: boolean
+	onOpenChange: (open: boolean) => void
+	title: string
+	consequences: string
+	confirmLabel?: string
+	onConfirm: () => void
+	pending?: boolean
 }) {
 	return (
 		<Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -49,5 +49,5 @@ export function ConfirmDialog({
 				</Modal.Dialog>
 			</Modal.Container>
 		</Modal.Backdrop>
-	);
+	)
 }

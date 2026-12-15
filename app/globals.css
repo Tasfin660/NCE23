@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "@heroui/styles";
+@import 'tailwindcss';
+@import '@heroui/styles';
 
 /*
  * The design contract forbids box shadows. HeroUI v3 drives elevation through
@@ -10,8 +10,8 @@
 :root,
 .light,
 .dark,
-[data-theme="light"],
-[data-theme="dark"] {
+[data-theme='light'],
+[data-theme='dark'] {
 	--surface-shadow: none;
 	--overlay-shadow: none;
 	--field-shadow: none;
@@ -19,10 +19,10 @@
 	--textarea-autofill-shadow: none;
 }
 
-/* DM Sans is loaded by next/font and exposed as --font-dm-sans. Register it as
+/* DM Sans is loaded by next/font and exposed as --font-inter. Register it as
    the default sans stack so every utility that uses `font-sans` follows it. */
 @theme inline {
-	--font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Hide the scrollbar while keeping native scrolling. Used by the contained
@@ -43,7 +43,7 @@
 	--sidebar-width: 16rem;
 }
 
-:root[data-sidebar="collapsed"] {
+:root[data-sidebar='collapsed'] {
 	--sidebar-width: 4rem;
 }
 
@@ -89,7 +89,7 @@
 /* Only the desktop sidebar responds to the collapsed attribute; the mobile
    drawer always shows full labels. */
 @media (min-width: 64rem) {
-	[data-sidebar="collapsed"] [data-sidebar-label] {
+	[data-sidebar='collapsed'] [data-sidebar-label] {
 		/* Remove the label from flex flow completely. Zero basis + zero max-width
 		   collapses it to zero whether the parent is flex or block. */
 		opacity: 0;
@@ -101,17 +101,17 @@
 		pointer-events: none;
 	}
 
-	[data-sidebar="collapsed"] [data-sidebar-row],
-	[data-sidebar="collapsed"] [data-sidebar-header],
-	[data-sidebar="collapsed"] [data-sidebar-section-heading],
-	[data-sidebar="collapsed"] [data-sidebar-footer] {
+	[data-sidebar='collapsed'] [data-sidebar-row],
+	[data-sidebar='collapsed'] [data-sidebar-header],
+	[data-sidebar='collapsed'] [data-sidebar-section-heading],
+	[data-sidebar='collapsed'] [data-sidebar-footer] {
 		justify-content: center;
 		gap: 0;
 		padding-left: 0;
 		padding-right: 0;
 	}
 
-	[data-sidebar="collapsed"] [data-sidebar-header] {
+	[data-sidebar='collapsed'] [data-sidebar-header] {
 		padding-left: 0.5rem;
 		padding-right: 0.5rem;
 	}
@@ -119,15 +119,15 @@
 
 /* Sidebar toggle icon: both icons are always in the DOM (so SSR and client
    agree); CSS reveals the relevant one for the current state. */
-[data-sidebar-icon="collapsed"] {
+[data-sidebar-icon='collapsed'] {
 	display: none;
 }
 
-[data-sidebar="collapsed"] [data-sidebar-icon="collapsed"] {
+[data-sidebar='collapsed'] [data-sidebar-icon='collapsed'] {
 	display: block;
 }
 
-[data-sidebar="collapsed"] [data-sidebar-icon="expanded"] {
+[data-sidebar='collapsed'] [data-sidebar-icon='expanded'] {
 	display: none;
 }
 
@@ -135,6 +135,16 @@
 	[data-sidebar-label] {
 		transition: none;
 	}
+}
+
+/* Expanded */
+[data-sidebar-short] {
+	display: none;
+}
+
+/* Collapsed */
+[data-sidebar='collapsed'] [data-sidebar-short] {
+	display: block;
 }
 
 /* Mobile drawer entrance. Kept tiny and disabled for reduced-motion users. */

@@ -1,27 +1,34 @@
-"use client";
+'use client'
 
-import { Description, FieldError, Input, Label, TextArea, TextField } from "@heroui/react";
+import {
+	Description,
+	FieldError,
+	Input,
+	Label,
+	TextArea,
+	TextField
+} from '@heroui/react'
 
 export function AdminTextField({
 	name,
 	label,
-	defaultValue = "",
+	defaultValue = '',
 	required = false,
-	type = "text",
+	type = 'text',
 	placeholder,
 	description,
 	error,
-	autoComplete,
+	autoComplete
 }: {
-	name: string;
-	label: string;
-	defaultValue?: string;
-	required?: boolean;
-	type?: string;
-	placeholder?: string;
-	description?: string;
-	error?: string;
-	autoComplete?: string;
+	name: string
+	label: string
+	defaultValue?: string
+	required?: boolean
+	type?: string
+	placeholder?: string
+	description?: string
+	error?: string
+	autoComplete?: string
 }) {
 	return (
 		<TextField
@@ -30,37 +37,50 @@ export function AdminTextField({
 			isInvalid={Boolean(error)}
 			isRequired={required}
 			name={name}
-			type={type}
-		>
+			variant="secondary"
+			type={type}>
 			<Label>{label}</Label>
 			<Input autoComplete={autoComplete} placeholder={placeholder} />
-			{error ? <FieldError>{error}</FieldError> : description ? <Description>{description}</Description> : null}
+			{error ? (
+				<FieldError>{error}</FieldError>
+			) : description ? (
+				<Description>{description}</Description>
+			) : null}
 		</TextField>
-	);
+	)
 }
 
 export function AdminTextAreaField({
 	name,
 	label,
-	defaultValue = "",
+	defaultValue = '',
 	rows = 3,
 	placeholder,
 	error,
-	description,
+	description
 }: {
-	name: string;
-	label: string;
-	defaultValue?: string;
-	rows?: number;
-	placeholder?: string;
-	error?: string;
-	description?: string;
+	name: string
+	label: string
+	defaultValue?: string
+	rows?: number
+	placeholder?: string
+	error?: string
+	description?: string
 }) {
 	return (
-		<TextField defaultValue={defaultValue} fullWidth isInvalid={Boolean(error)} name={name}>
+		<TextField
+			defaultValue={defaultValue}
+			fullWidth
+			isInvalid={Boolean(error)}
+			name={name}
+			variant="secondary">
 			<Label>{label}</Label>
 			<TextArea placeholder={placeholder} rows={rows} />
-			{error ? <FieldError>{error}</FieldError> : description ? <Description>{description}</Description> : null}
+			{error ? (
+				<FieldError>{error}</FieldError>
+			) : description ? (
+				<Description>{description}</Description>
+			) : null}
 		</TextField>
-	);
+	)
 }
