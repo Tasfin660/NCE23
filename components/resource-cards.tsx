@@ -3,13 +3,15 @@ import {
 	ArrowUpRightFromSquare,
 	FileText,
 	Picture,
-	SquareArticle,
-	Video
+	SquareArticle
 } from '@gravity-ui/icons'
 import { createElement, type ComponentType } from 'react'
 
 import type { ResourceRow } from '@/lib/queries'
-import FolderIcon from './folder-icon'
+import FolderIcon from './icons/folder-icon'
+import NotebookIcon from './icons/notebook-icon'
+import PDFIcon from './icons/pdf-icon'
+import VideoIcon from './icons/video-icon'
 
 /*
  * Icon components are module-level constants. `createElement` renders them
@@ -18,9 +20,10 @@ import FolderIcon from './folder-icon'
  */
 const RESOURCE_ICONS = {
 	external: ArrowUpRightFromSquare,
-	pdf: FileText,
+	pdf: PDFIcon,
 	slides: SquareArticle,
-	video: Video,
+	classnotes: NotebookIcon,
+	video: VideoIcon,
 	image: Picture,
 	file: FileText
 } satisfies Record<
@@ -33,7 +36,13 @@ type IconKey = keyof typeof RESOURCE_ICONS
 function iconKey(resource: ResourceRow): IconKey {
 	if (resource.kind === 'link') return 'external'
 	const key = (resource.fileType ?? '').trim().toLowerCase()
-	if (key === 'pdf' || key === 'slides' || key === 'video' || key === 'image') {
+	if (
+		key === 'pdf' ||
+		key === 'slides' ||
+		key === 'classnotes' ||
+		key === 'video' ||
+		key === 'image'
+	) {
 		return key
 	}
 	return 'file'

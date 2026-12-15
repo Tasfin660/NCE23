@@ -1,12 +1,13 @@
 'use client'
 
-import { ChevronRight, LayoutCellsLarge, ListUl } from '@gravity-ui/icons'
+import { ChevronRight, ListUl } from '@gravity-ui/icons'
 import { Breadcrumbs, Button } from '@heroui/react'
 import { useMemo, useState } from 'react'
 
 import type { ViewMode } from '@/lib/preferences'
 import type { FolderNode, ResourceRow } from '@/lib/queries'
-import FolderIcon from './folder-icon'
+import FolderIcon from './icons/folder-icon'
+import GridIcon from './icons/grid-icon'
 import {
 	FolderGridCard,
 	FolderListRow,
@@ -135,7 +136,7 @@ export function FolderExplorer({
 						size="sm"
 						variant={view === 'grid' ? 'secondary' : 'ghost'}
 						onPress={() => changeView('grid')}>
-						<LayoutCellsLarge aria-hidden />
+						<GridIcon aria-hidden />
 					</Button>
 					<Button
 						isIconOnly

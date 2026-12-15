@@ -20,7 +20,7 @@ export default function CourseLoading() {
 				{Array.from({ length: 6 }).map((_, index) => (
 					<div
 						key={index}
-						className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-4">
+						className="bg-surface flex flex-col gap-3 rounded-2xl p-4">
 						<Skeleton className="h-11 w-11 rounded-xl" />
 						<Skeleton className="h-4 w-3/4 rounded-full" />
 						<Skeleton className="h-3 w-1/2 rounded-full" />
