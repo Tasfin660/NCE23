@@ -1,4 +1,5 @@
 import { AppSidebar } from '@/components/app-sidebar'
+import { InstallPrompt } from '@/components/install-prompt'
 import { getCourses } from '@/lib/queries'
 
 // Public shell: a contained, centered workspace rather than a full-bleed page.
@@ -21,6 +22,7 @@ export default async function PublicLayout({
 					</div>
 				</main>
 			</div>
+			<InstallPrompt />
 		</div>
 	)
 }

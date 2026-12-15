@@ -1,4 +1,4 @@
-import { sql, type SQL } from "drizzle-orm";
+import { sql, type SQL } from 'drizzle-orm'
 
 /**
  * Builds one atomic `UPDATE … SET sort_order = CASE id … END` statement.
@@ -9,22 +9,24 @@ import { sql, type SQL } from "drizzle-orm";
  * CASE statement is atomic by itself and costs one round trip.
  */
 export function buildSortOrderUpdate(
-	table: "courses" | "folders" | "resources",
+	table: 'courses' | 'folders' | 'resources',
 	orderedIds: string[],
-	scope: { column: "course_id"; value: string } | null,
+	scope: { column: 'course_id'; value: string } | null
 ): SQL {
-	const cases = orderedIds.map((id, index) => sql`when ${id}::uuid then ${index}::int`);
+	const cases = orderedIds.map(
+		(id, index) => sql`when ${id}::uuid then ${index}::int`
+	)
 	const ids = sql.join(
 		orderedIds.map((id) => sql`${id}::uuid`),
-		sql`, `,
-	);
+		sql`, `
+	)
 
 	const scopeClause = scope
 		? sql` and ${sql.identifier(scope.column)} = ${scope.value}::uuid`
-		: sql``;
+		: sql``
 
 	return sql`update ${sql.identifier(table)} set sort_order = case id ${sql.join(
 		cases,
-		sql` `,
-	)} end where id in (${ids})${scopeClause}`;
+		sql` `
+	)} end where id in (${ids})${scopeClause}`
 }

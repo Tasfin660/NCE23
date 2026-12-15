@@ -10,10 +10,20 @@ const inter = Inter({
 	display: 'swap'
 })
 
+// Deployment-aware origin so preview deployments emit their own canonical and
+// manifest URLs. Prefer the explicit public origin when configured, then the
+// platform-provided deployment URL, and only fall back to production last.
+const siteUrl = new URL(
+	process.env.NEXTAUTH_URL ??
+		(process.env.VERCEL_URL
+			? `https://${process.env.VERCEL_URL}`
+			: 'https://nce23.vercel.app')
+)
+
 export const metadata: Metadata = {
 	applicationName: 'NCE23',
-	metadataBase: new URL('https://nce23.vercel.app'),
-	authors: [{ name: 'NCE23', url: 'https://nce23.vercel.app' }],
+	metadataBase: siteUrl,
+	authors: [{ name: 'NCE23', url: siteUrl }],
 	creator: 'NCE23',
 	title: 'NCE Resource Hub',
 	description:
@@ -27,7 +37,7 @@ export const metadata: Metadata = {
 	icons: {
 		apple: '/app-icons/apple-touch-icon.png'
 	},
-	manifest: 'https://nce23.vercel.app/manifest.webmanifest'
+	manifest: '/manifest.webmanifest'
 }
 
 // Applied before first paint so the sidebar never flashes its expanded state.

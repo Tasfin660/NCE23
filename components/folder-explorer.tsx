@@ -1,12 +1,11 @@
 'use client'
 
+import { ChevronRight, LayoutCellsLarge, ListUl } from '@gravity-ui/icons'
 import { Breadcrumbs, Button } from '@heroui/react'
-import { ChevronRight, LayoutGrid } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import type { ViewMode } from '@/lib/preferences'
 import type { FolderNode, ResourceRow } from '@/lib/queries'
-import { ListUl } from '@gravity-ui/icons'
 import FolderIcon from './folder-icon'
 import {
 	FolderGridCard,
@@ -136,7 +135,7 @@ export function FolderExplorer({
 						size="sm"
 						variant={view === 'grid' ? 'secondary' : 'ghost'}
 						onPress={() => changeView('grid')}>
-						<LayoutGrid size={16} />
+						<LayoutCellsLarge aria-hidden />
 					</Button>
 					<Button
 						isIconOnly
@@ -226,7 +225,7 @@ export function FolderExplorer({
 						size="sm"
 						variant="ghost"
 						onPress={() => setCurrentFolderId(trail.at(-2)?.id ?? null)}>
-						<ChevronRight aria-hidden className="rotate-180" size={14} />
+						<ChevronRight aria-hidden className="rotate-180" />
 						Up one level
 					</Button>
 				</div>

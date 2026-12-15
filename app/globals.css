@@ -48,33 +48,14 @@
 }
 
 /*
- * Collapsed-sidebar visibility is expressed purely in CSS, keyed on the
- * <html data-sidebar> attribute. The server and the client therefore render
- * byte-identical markup for the sidebar; only the attribute (set before first
- * paint) changes what is visible. This removes any possibility of a hydration
- * mismatch or post-mount layout correction.
- */
-/*
- * Collapsed-sidebar layout.
+ * Collapsed-sidebar layout, keyed on the `[data-sidebar]` attribute set before
+ * first paint. The SSR and client markup are byte-identical, so these rules are
+ * the only thing that changes on collapse; that rules out hydration mismatches.
  *
- * The sidebar markup is identical for SSR and client (no preference branching),
- * so these rules are the only thing that changes on collapse. Widths and
- * padding are declared as custom properties so the transitions animate the
- * same values the browser lays out.
- *
- * Labels are removed from the flow with `display: none` only *after* fading:
- * transitioning `display` is not animatable, so instead we let the wrapper
- * collapse via max-width. Text never wraps (whitespace-nowrap) and is hidden
- * with overflow-hidden, so nothing is clipped mid-glyph.
- */
-/*
- * Collapsed-sidebar layout.
- *
- * Keyed on the `[data-sidebar]` attribute set before first paint. Labels carry
- * a real `data-sidebar-label` attribute (not a class), so these selectors
- * actually match. Collapsing removes the label from the flex flow entirely via
- * `flex-basis: 0`, `min-width: 0`, `max-width: 0` and `overflow: hidden`; opacity
- * is only a visual fade on top of that.
+ * Labels are `[data-sidebar-label]` attributes (not classes) and are removed
+ * from the flex flow via zero basis/min/max-width plus `overflow: hidden`;
+ * opacity is only a visual fade on top of that, because `display` is not
+ * animatable.
  */
 [data-sidebar-label] {
 	min-width: 0;

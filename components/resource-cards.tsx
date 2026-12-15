@@ -1,11 +1,11 @@
 import {
 	ArrowUpRight,
-	ExternalLink,
+	ArrowUpRightFromSquare,
 	FileText,
-	Image as ImageIcon,
-	Presentation,
+	Picture,
+	SquareArticle,
 	Video
-} from 'lucide-react'
+} from '@gravity-ui/icons'
 import { createElement, type ComponentType } from 'react'
 
 import type { ResourceRow } from '@/lib/queries'
@@ -17,15 +17,15 @@ import FolderIcon from './folder-icon'
  * treat as creating a component during render.
  */
 const RESOURCE_ICONS = {
-	external: ExternalLink,
+	external: ArrowUpRightFromSquare,
 	pdf: FileText,
-	slides: Presentation,
+	slides: SquareArticle,
 	video: Video,
-	image: ImageIcon,
+	image: Picture,
 	file: FileText
 } satisfies Record<
 	string,
-	ComponentType<{ 'size'?: number; 'aria-hidden'?: boolean }>
+	ComponentType<{ 'aria-hidden'?: boolean; 'className'?: string }>
 >
 
 type IconKey = keyof typeof RESOURCE_ICONS
@@ -39,10 +39,10 @@ function iconKey(resource: ResourceRow): IconKey {
 	return 'file'
 }
 
-function resourceIcon(resource: ResourceRow, size: number) {
+function resourceIcon(resource: ResourceRow, size: string) {
 	return createElement(RESOURCE_ICONS[iconKey(resource)], {
 		'aria-hidden': true,
-		size
+		'className': size
 	})
 }
 
@@ -126,11 +126,12 @@ export function ResourceGridCard({ resource }: { resource: ResourceRow }) {
 			rel="noopener noreferrer"
 			target="_blank">
 			<div className="flex items-start justify-between gap-2">
-				<span className={iconButtonClass}>{resourceIcon(resource, 20)}</span>
+				<span className={iconButtonClass}>
+					{resourceIcon(resource, 'size-5')}
+				</span>
 				<ArrowUpRight
 					aria-hidden
-					className="text-muted mt-1 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-					size={16}
+					className="text-muted mt-1 size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
 				/>
 			</div>
 			<div className="flex min-w-0 flex-col gap-1">
@@ -155,7 +156,7 @@ export function ResourceListRow({ resource }: { resource: ResourceRow }) {
 			href={resource.url}
 			rel="noopener noreferrer"
 			target="_blank">
-			<span className={listIconClass}>{resourceIcon(resource, 16)}</span>
+			<span className={listIconClass}>{resourceIcon(resource, 'size-4')}</span>
 			<span className="flex min-w-0 flex-1 flex-col">
 				<span className="text-foreground truncate text-sm font-medium">
 					{resource.title}
@@ -164,8 +165,7 @@ export function ResourceListRow({ resource }: { resource: ResourceRow }) {
 			</span>
 			<ArrowUpRight
 				aria-hidden
-				className="text-muted shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-				size={15}
+				className="text-muted size-[15px] shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
 			/>
 		</a>
 	)

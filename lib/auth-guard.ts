@@ -2,38 +2,38 @@ import {
 	assertAdminSession,
 	isAdminSession,
 	type AdminSession,
-	type SessionResolver,
-} from "@/lib/auth-policy";
+	type SessionResolver
+} from '@/lib/auth-policy'
 
 export {
 	UnauthorizedError,
 	assertAdminSession,
 	isAdminSession,
-	type AdminSession,
-} from "@/lib/auth-policy";
+	type AdminSession
+} from '@/lib/auth-policy'
 
-let resolveSession: SessionResolver | null = null;
+let resolveSession: SessionResolver | null = null
 
 /**
  * Provides the session resolver. `lib/auth-guard.server.ts` wires in
  * `getServerSession`; tests wire in their own resolver.
  */
 export function configureSession(resolver: SessionResolver) {
-	resolveSession = resolver;
+	resolveSession = resolver
 }
 
 function requireResolver(): SessionResolver {
 	if (!resolveSession) {
 		throw new Error(
-			"Auth session resolver is not configured. Import from " +
-				"`lib/auth-guard.server.ts` in application code.",
-		);
+			'Auth session resolver is not configured. Import from ' +
+				'`lib/auth-guard.server.ts` in application code.'
+		)
 	}
-	return resolveSession;
+	return resolveSession
 }
 
 export async function getAdminSession(): Promise<AdminSession> {
-	return requireResolver()();
+	return requireResolver()()
 }
 
 /**
@@ -42,9 +42,9 @@ export async function getAdminSession(): Promise<AdminSession> {
  * Server Actions and route handlers can be invoked directly.
  */
 export async function requireAdmin() {
-	return assertAdminSession(await requireResolver()());
+	return assertAdminSession(await requireResolver()())
 }
 
 export async function isAdmin() {
-	return isAdminSession(await requireResolver()());
+	return isAdminSession(await requireResolver()())
 }

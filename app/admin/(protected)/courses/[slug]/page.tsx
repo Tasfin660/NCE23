@@ -1,5 +1,6 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight } from '@gravity-ui/icons'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 
 import { AdminHeader } from '@/components/admin/admin-header'
 import { CourseContentManager } from '@/components/admin/course-content-manager'
@@ -7,7 +8,6 @@ import {
 	getCourseForAdminBySlug,
 	getCourseTreeForAdmin
 } from '@/lib/admin-queries'
-import { Link } from '@heroui/react'
 
 export async function generateMetadata({
 	params
@@ -39,17 +39,17 @@ export default async function AdminCoursePage({
 						<Link
 							className="text-muted hover:text-foreground inline-flex items-center gap-1 text-sm"
 							href="/admin">
-							<ArrowLeft aria-hidden size={14} />
+							<ArrowLeft aria-hidden className="size-3.5" />
 							All courses
 						</Link>
 						<div className="flex flex-wrap items-baseline gap-2">
 							<h1 className="text-xl font-semibold">{course.code}</h1>
 							<span className="text-muted text-sm">{course.name}</span>
 							<Link
-								className="text-muted hover:text-foreground ml-auto text-sm underline-offset-2 hover:underline"
+								className="text-muted hover:text-foreground ml-auto inline-flex items-center gap-1 text-sm underline-offset-2 hover:underline"
 								href={`/courses/${course.slug}`}>
 								View public page
-								<Link.Icon />
+								<ArrowUpRight aria-hidden className="size-3.5" />
 							</Link>
 						</div>
 					</div>

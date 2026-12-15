@@ -1,8 +1,8 @@
-import { compare } from "bcryptjs";
-import type { NextAuthOptions } from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
+import { compare } from 'bcryptjs'
+import type { NextAuthOptions } from 'next-auth'
+import CredentialsProvider from 'next-auth/providers/credentials'
 
-import { validateEnv } from "@/lib/env";
+import { validateEnv } from '@/lib/env'
 
 // Single-administrator deployment: credentials come from the environment and
 // there is no users table. Sessions are JWTs so no database is needed for auth.
@@ -14,67 +14,67 @@ import { validateEnv } from "@/lib/env";
 export const authOptions: NextAuthOptions = {
 	secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
 	session: {
-		strategy: "jwt",
-		maxAge: 60 * 60 * 12,
+		strategy: 'jwt',
+		maxAge: 60 * 60 * 12
 	},
 	pages: {
-		signIn: "/admin/login",
+		signIn: '/admin/login'
 	},
 	providers: [
 		CredentialsProvider({
-			name: "Administrator",
+			name: 'Administrator',
 			credentials: {
-				email: { label: "Email", type: "email" },
-				password: { label: "Password", type: "password" },
+				email: { label: 'Email', type: 'email' },
+				password: { label: 'Password', type: 'password' }
 			},
 			async authorize(credentials) {
-				const { adminEmail, adminPasswordHash } = validateEnv();
+				const { adminEmail, adminPasswordHash } = validateEnv()
 
-				const email = credentials?.email?.trim().toLowerCase();
-				const password = credentials?.password;
+				const email = credentials?.email?.trim().toLowerCase()
+				const password = credentials?.password
 
 				if (!email || !password) {
-					await slowFailure();
-					return null;
+					await slowFailure()
+					return null
 				}
 
 				// Throttle before doing the (expensive) bcrypt comparison so a
 				// flood cannot force CPU-bound hashing on every request.
-				const gate = loginThrottle.check(email);
+				const gate = loginThrottle.check(email)
 				if (!gate.allowed) {
-					await slowFailure();
-					return null;
+					await slowFailure()
+					return null
 				}
 
 				// Compare even when the email is wrong so the response time does
 				// not reveal whether the address or the password was incorrect.
-				const matches = await compare(password, adminPasswordHash);
+				const matches = await compare(password, adminPasswordHash)
 				if (email !== adminEmail || !matches) {
-					loginThrottle.fail(email);
-					await slowFailure();
-					return null;
+					loginThrottle.fail(email)
+					await slowFailure()
+					return null
 				}
 
-				loginThrottle.success(email);
-				return { id: "admin", email, name: "Administrator", role: "admin" };
-			},
-		}),
+				loginThrottle.success(email)
+				return { id: 'admin', email, name: 'Administrator', role: 'admin' }
+			}
+		})
 	],
 	callbacks: {
 		async jwt({ token, user }) {
 			if (user) {
-				token.role = "admin";
+				token.role = 'admin'
 			}
-			return token;
+			return token
 		},
 		async session({ session, token }) {
 			if (session.user) {
-				session.user.role = token.role === "admin" ? "admin" : undefined;
+				session.user.role = token.role === 'admin' ? 'admin' : undefined
 			}
-			return session;
-		},
-	},
-};
+			return session
+		}
+	}
+}
 
 /**
  * Minimal in-memory login throttling.
@@ -86,37 +86,37 @@ export const authOptions: NextAuthOptions = {
  * platform rate limiting (e.g. Vercel Firewall / Edge Config) or a shared store.
  * It does still stop a single client from hammering one warm instance.
  */
-const MAX_ATTEMPTS = 8;
-const WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const FAILURE_DELAY_MS = 350;
+const MAX_ATTEMPTS = 8
+const WINDOW_MS = 10 * 60 * 1000 // 10 minutes
+const FAILURE_DELAY_MS = 350
 
-type Bucket = { count: number; resetAt: number };
+type Bucket = { count: number; resetAt: number }
 
-const buckets = new Map<string, Bucket>();
+const buckets = new Map<string, Bucket>()
 
 export const loginThrottle = {
 	check(key: string): { allowed: boolean } {
-		const now = Date.now();
-		const bucket = buckets.get(key);
+		const now = Date.now()
+		const bucket = buckets.get(key)
 		if (!bucket || now >= bucket.resetAt) {
-			return { allowed: true };
+			return { allowed: true }
 		}
-		return { allowed: bucket.count < MAX_ATTEMPTS };
+		return { allowed: bucket.count < MAX_ATTEMPTS }
 	},
 	fail(key: string) {
-		const now = Date.now();
-		const bucket = buckets.get(key);
+		const now = Date.now()
+		const bucket = buckets.get(key)
 		if (!bucket || now >= bucket.resetAt) {
-			buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
-			return;
+			buckets.set(key, { count: 1, resetAt: now + WINDOW_MS })
+			return
 		}
-		bucket.count += 1;
+		bucket.count += 1
 	},
 	success(key: string) {
-		buckets.delete(key);
-	},
-};
+		buckets.delete(key)
+	}
+}
 
 async function slowFailure() {
-	await new Promise((resolve) => setTimeout(resolve, FAILURE_DELAY_MS));
+	await new Promise((resolve) => setTimeout(resolve, FAILURE_DELAY_MS))
 }

@@ -1,16 +1,16 @@
 'use client'
 
-import { Button, Dropdown } from '@heroui/react'
 import {
 	ChevronRight,
 	EllipsisVertical,
 	FileText,
-	GripVertical,
-	Link2,
+	Grip,
+	Link,
 	Pencil,
 	Plus,
-	Trash2
-} from 'lucide-react'
+	TrashBin
+} from '@gravity-ui/icons'
+import { Button, Dropdown } from '@heroui/react'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
@@ -196,8 +196,6 @@ export function CourseContentManager({
 		return ok
 	}
 
-	const moveTargets = childFolders.length === 0 && effectiveId === null
-
 	return (
 		<div className="flex flex-col gap-6">
 			<div className="flex flex-wrap items-center justify-between gap-3">
@@ -216,8 +214,7 @@ export function CourseContentManager({
 						<span className="flex min-w-0 items-center gap-1" key={folder.id}>
 							<ChevronRight
 								aria-hidden
-								className="text-muted shrink-0"
-								size={14}
+								className="text-muted size-3.5 shrink-0"
 							/>
 							<button
 								className={
@@ -241,7 +238,7 @@ export function CourseContentManager({
 						New folder
 					</Button>
 					<Button size="sm" onPress={() => setResourceDialog({})}>
-						<Plus aria-hidden size={15} />
+						<Plus aria-hidden className="size-[15px]" />
 						Add resource
 					</Button>
 				</div>
@@ -278,7 +275,7 @@ export function CourseContentManager({
 										aria-label={`Reorder ${folder.name}`}
 										className="text-muted hover:bg-surface-secondary hover:text-foreground shrink-0 cursor-grab touch-none rounded p-0.5 transition-colors active:cursor-grabbing"
 										type="button">
-										<GripVertical aria-hidden size={16} />
+										<Grip aria-hidden className="size-4" />
 									</button>
 									<button
 										className="min-w-0 flex-1 truncate text-left text-sm font-medium hover:underline"
@@ -292,7 +289,7 @@ export function CourseContentManager({
 											aria-label="Menu"
 											variant="ghost"
 											size="sm">
-											<EllipsisVertical className="outline-none" />
+											<EllipsisVertical aria-hidden className="outline-none" />
 										</Button>
 										<Dropdown.Popover>
 											<Dropdown.Menu
@@ -315,11 +312,11 @@ export function CourseContentManager({
 													}
 												}}>
 												<Dropdown.Item id="rename" textValue="Rename">
-													<Pencil aria-hidden size={14} />
+													<Pencil aria-hidden className="size-3.5" />
 													Rename
 												</Dropdown.Item>
 												<Dropdown.Item id="delete" textValue="Delete">
-													<Trash2 aria-hidden size={14} />
+													<TrashBin aria-hidden className="size-3.5" />
 													Delete
 												</Dropdown.Item>
 												{effectiveId ? (
@@ -371,13 +368,13 @@ export function CourseContentManager({
 										aria-label={`Reorder ${resource.title}`}
 										className="text-muted hover:bg-surface-secondary hover:text-foreground shrink-0 cursor-grab touch-none rounded p-0.5 transition-colors active:cursor-grabbing"
 										type="button">
-										<GripVertical aria-hidden size={16} />
+										<Grip aria-hidden className="size-4" />
 									</button>
 									<span className="text-muted">
 										{resource.kind === 'file' ? (
-											<FileText aria-hidden size={15} />
+											<FileText aria-hidden className="size-[15px]" />
 										) : (
-											<Link2 aria-hidden size={15} />
+											<Link aria-hidden className="size-[15px]" />
 										)}
 									</span>
 									<span className="min-w-0 flex-1">
@@ -394,11 +391,13 @@ export function CourseContentManager({
 										</span>
 									</span>
 									<Dropdown>
-										<Dropdown.Trigger
+										<Button
+											isIconOnly
 											aria-label={`Actions for ${resource.title}`}
-											className="text-muted hover:bg-surface-secondary hover:text-foreground flex size-8 items-center justify-center rounded-md">
-											<EllipsisVertical aria-hidden size={16} />
-										</Dropdown.Trigger>
+											variant="ghost"
+											size="sm">
+											<EllipsisVertical aria-hidden className="outline-none" />
+										</Button>
 										<Dropdown.Popover className="border">
 											<Dropdown.Menu
 												onAction={(key) => {
@@ -416,11 +415,11 @@ export function CourseContentManager({
 													}
 												}}>
 												<Dropdown.Item id="edit" textValue="Edit">
-													<Pencil aria-hidden size={14} />
+													<Pencil aria-hidden className="size-3.5" />
 													Edit
 												</Dropdown.Item>
 												<Dropdown.Item id="delete" textValue="Delete">
-													<Trash2 aria-hidden size={14} />
+													<TrashBin aria-hidden className="size-3.5" />
 													Delete
 												</Dropdown.Item>
 											</Dropdown.Menu>
@@ -474,8 +473,6 @@ export function CourseContentManager({
 					confirming?.kind === 'folder' ? 'Delete folder?' : 'Delete resource?'
 				}
 			/>
-
-			{moveTargets ? null : null}
 		</div>
 	)
 }

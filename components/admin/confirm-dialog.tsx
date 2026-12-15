@@ -1,7 +1,7 @@
 'use client'
 
+import { TriangleExclamation } from '@gravity-ui/icons'
 import { Button, Modal } from '@heroui/react'
-import { TriangleAlert } from 'lucide-react'
 
 /**
  * Explicit confirmation for destructive operations. The `consequences` copy is
@@ -31,7 +31,7 @@ export function ConfirmDialog({
 					<Modal.CloseTrigger />
 					<Modal.Header>
 						<Modal.Icon className="bg-danger-soft text-danger">
-							<TriangleAlert aria-hidden className="size-5" />
+							<TriangleExclamation aria-hidden className="size-5" />
 						</Modal.Icon>
 						<Modal.Heading>{title}</Modal.Heading>
 					</Modal.Header>

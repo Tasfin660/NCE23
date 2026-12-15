@@ -1,13 +1,13 @@
 'use client'
 
-import { Button, Dropdown } from '@heroui/react'
 import {
 	EllipsisVertical,
-	GripVertical,
+	Grip,
 	Pencil,
 	Plus,
-	Trash2
-} from 'lucide-react'
+	TrashBin
+} from '@gravity-ui/icons'
+import { Button, Dropdown } from '@heroui/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -82,7 +82,7 @@ export function CourseManager({ courses }: { courses: AdminCourse[] }) {
 					</p>
 				</div>
 				<Button onPress={openCreate}>
-					<Plus aria-hidden size={16} />
+					<Plus aria-hidden className="size-4" />
 					New course
 				</Button>
 			</div>
@@ -171,7 +171,7 @@ function CourseSection({
 									aria-label={`Reorder ${full.code}`}
 									className="text-muted hover:bg-surface-secondary hover:text-foreground shrink-0 cursor-grab touch-none rounded p-0.5 transition-colors active:cursor-grabbing"
 									type="button">
-									<GripVertical aria-hidden size={16} />
+									<Grip aria-hidden className="size-4" />
 								</button>
 								<Link
 									className="min-w-0 flex-1"
@@ -192,7 +192,7 @@ function CourseSection({
 										aria-label="Menu"
 										variant="ghost"
 										size="sm">
-										<EllipsisVertical className="outline-none" />
+										<EllipsisVertical aria-hidden className="outline-none" />
 									</Button>
 									<Dropdown.Popover className="border">
 										<Dropdown.Menu
@@ -201,11 +201,11 @@ function CourseSection({
 												if (key === 'delete') onDelete(full)
 											}}>
 											<Dropdown.Item id="edit" textValue="Edit">
-												<Pencil aria-hidden size={14} />
+												<Pencil aria-hidden className="size-3.5" />
 												Edit
 											</Dropdown.Item>
 											<Dropdown.Item id="delete" textValue="Delete">
-												<Trash2 aria-hidden size={14} />
+												<TrashBin aria-hidden className="size-3.5" />
 												Delete
 											</Dropdown.Item>
 										</Dropdown.Menu>

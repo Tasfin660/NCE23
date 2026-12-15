@@ -9,7 +9,6 @@ import {
 	useSensors,
 	type Announcements,
 	type DragEndEvent,
-	type DragStartEvent,
 	type ScreenReaderInstructions
 } from '@dnd-kit/core'
 import {
@@ -20,22 +19,9 @@ import {
 	verticalListSortingStrategy
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
-const emptySubscribe = () => () => {}
-
-/**
- * dnd-kit adds `aria-describedby` and `role` to the handle, but only once
- * mounted. Rendering those attributes during SSR produces a hydration
- * attribute mismatch, so the extra attributes are withheld until hydration.
- */
-function useHydrated() {
-	return useSyncExternalStore(
-		emptySubscribe,
-		() => true,
-		() => false
-	)
-}
+import { useHydrated } from '@/lib/use-hydrated'
 
 type HandleProps = {
 	attributes: Partial<ReturnType<typeof useSortable>['attributes']>
@@ -199,6 +185,3 @@ export function SortableList<T extends { id: string }>({
 		</DndContext>
 	)
 }
-
-// `DragStartEvent` is imported for the announcement signatures above.
-export type { DragStartEvent }

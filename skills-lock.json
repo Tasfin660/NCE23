@@ -1,5 +1,12 @@
 {
   "skills": {
+    "gravity-ui": {
+      "commit": "8df02e7a55e6e0441cbd758ca2b0c48541cb8f9c",
+      "computedHash": "863b2889a97ab72b11db2df20da2ec215b0655bdbc72bba523d7d945fa5cdf82",
+      "skillPath": "skills/gravity-ui/SKILL.md",
+      "source": "gravity-ui/skills",
+      "sourceType": "github"
+    },
     "heroui-react": {
       "commit": "6c75c9c64d93325548f2c2affa98aa404bceba37",
       "computedHash": "92d0ba29cb5e866f9174f780a452d874ed8ec890c594772664ba38ce1e61c505",

@@ -1,13 +1,19 @@
 'use client'
 
+import {
+	Bars,
+	BookOpen,
+	ChevronRight,
+	Flask,
+	LayoutSideContent,
+	Xmark
+} from '@gravity-ui/icons'
 import { Button } from '@heroui/react'
-import { ChevronRight, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
 import type { PublicCourse } from '@/lib/queries'
-import { BookOpen, Flask, LayoutSideContent } from '@gravity-ui/icons'
 import Logo from './logo'
 import { ThemeToggle } from './theme-toggle'
 
@@ -75,7 +81,7 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 						size="sm"
 						variant="ghost"
 						onPress={() => setDrawerOpenFor(pathname)}>
-						<Menu size={18} />
+						<Bars aria-hidden className="size-[18px]" />
 					</Button>
 					<Link
 						className="flex items-center gap-x-1.5 text-sm font-semibold"
@@ -107,11 +113,9 @@ export function AppSidebar({ courses }: { courses: PublicCourse[] }) {
 								size="sm"
 								variant="ghost"
 								onPress={() => setDrawerOpenFor(null)}>
-								<X size={16} />
+								<Xmark aria-hidden className="size-4" />
 							</Button>
 						</div>
-						{/* The drawer is always full width, so it opts out of the
-						    collapsed-label hiding by rendering expanded labels. */}
 						<SidebarNav activeSlug={activeSlug} groups={groups} mobile />
 					</aside>
 				</div>
@@ -203,8 +207,8 @@ function CourseSection({
 }) {
 	if (courses.length === 0) return null
 
-	// In the mobile drawer the sidebar is always full width, so labels are always
-	// visible; the desktop sidebar uses `data-sidebar-label` to collapse them.
+	// Only the desktop sidebar collapses labels; the mobile drawer omits the
+	// attribute so its labels always render.
 	const labelAttr = mobile ? undefined : ''
 
 	return (
@@ -250,9 +254,8 @@ function CourseSection({
 							{active ? (
 								<ChevronRight
 									aria-hidden
-									className="text-muted shrink-0"
+									className="text-muted size-3.5 shrink-0"
 									data-sidebar-label={labelAttr}
-									size={14}
 								/>
 							) : null}
 						</Link>

@@ -1,5 +1,5 @@
-import { getToken } from "next-auth/jwt";
-import { type NextRequest, NextResponse } from "next/server";
+import { getToken } from 'next-auth/jwt'
+import { type NextRequest, NextResponse } from 'next/server'
 
 /**
  * Authorization boundary for the admin area (Next 16 "proxy" convention).
@@ -13,37 +13,37 @@ import { type NextRequest, NextResponse } from "next/server";
  * NextAuth JWT whose `role` claim is "admin".
  */
 export async function proxy(req: NextRequest) {
-	const { pathname } = req.nextUrl;
+	const { pathname } = req.nextUrl
 	const token = await getToken({
 		req,
-		secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
-	});
+		secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+	})
 
-	const isAdmin = token?.role === "admin";
+	const isAdmin = token?.role === 'admin'
 
 	// Signed-in admins skip the login page.
-	if (pathname === "/admin/login") {
+	if (pathname === '/admin/login') {
 		if (isAdmin) {
-			const url = req.nextUrl.clone();
-			url.pathname = "/admin";
-			url.search = "";
-			return NextResponse.redirect(url);
+			const url = req.nextUrl.clone()
+			url.pathname = '/admin'
+			url.search = ''
+			return NextResponse.redirect(url)
 		}
-		return NextResponse.next();
+		return NextResponse.next()
 	}
 
 	if (!isAdmin) {
-		const url = req.nextUrl.clone();
-		url.pathname = "/admin/login";
+		const url = req.nextUrl.clone()
+		url.pathname = '/admin/login'
 		// Preserve the intended destination so we could return there after login.
-		url.searchParams.set("callbackUrl", pathname);
-		return NextResponse.redirect(url);
+		url.searchParams.set('callbackUrl', pathname)
+		return NextResponse.redirect(url)
 	}
 
-	return NextResponse.next();
+	return NextResponse.next()
 }
 
 export const config = {
 	// Guard the admin area, but never the auth API or static assets.
-	matcher: ["/admin/:path*"],
-};
+	matcher: ['/admin/:path*']
+}
