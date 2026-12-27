@@ -34,9 +34,6 @@ export const metadata: Metadata = {
 		title: 'NCE23',
 		statusBarStyle: 'black-translucent'
 	},
-	icons: {
-		apple: '/app-icons/apple-touch-icon.png'
-	},
 	manifest: '/manifest.webmanifest'
 }
 
