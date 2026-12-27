@@ -1,12 +1,13 @@
 'use server'
 
 import { and, eq, sql } from 'drizzle-orm'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 
 import { db } from '@/db'
 import { courses, folders, resources } from '@/db/schema'
 import { getDescendantFolderIds } from '@/lib/admin-queries'
 import { requireAdmin } from '@/lib/auth-guard.server'
+import { CACHE_TAGS } from '@/lib/queries'
 import { buildSortOrderUpdate } from '@/lib/sort-order'
 import {
 	fieldError,
@@ -25,19 +26,34 @@ import {
  * Every action begins with `await requireAdmin()`. Server Actions are public
  * HTTP endpoints, so UI-level hiding is irrelevant: an unauthenticated caller
  * reaching these functions is rejected here, before any database access.
+ *
+ * `updateTag` (not `revalidateTag`) is used because these run inside Server
+ * Actions: it expires the tagged cache immediately (no stale read-through) so
+ * admin edits show on the next public request. `revalidatePath` keeps the
+ * already-visited admin/public routes fresh for the mutating admin.
  */
 
-function revalidateCourse(slug: string) {
+function revalidateCoursePaths(slug: string) {
 	revalidatePath('/')
 	revalidatePath(`/courses/${slug}`)
 	revalidatePath('/admin')
 	revalidatePath(`/admin/courses/${slug}`)
 }
 
-function revalidateAll() {
-	revalidatePath('/')
-	revalidatePath('/admin')
-	revalidatePath('/courses/[slug]', 'layout')
+function invalidateCourseList() {
+	updateTag(CACHE_TAGS.courses)
+}
+
+// Invalidate every cache entry tied to one course. `slugs` covers the old and
+// new slug on rename; `courseId` covers the course tree.
+function invalidateCourse(
+	courseId: string,
+	slugs: (string | null | undefined)[] = []
+) {
+	updateTag(CACHE_TAGS.courseTree(courseId))
+	for (const slug of slugs) {
+		if (slug) updateTag(CACHE_TAGS.courseBySlug(slug))
+	}
 }
 
 async function nextSortOrder(
@@ -102,7 +118,10 @@ export async function createCourse(
 		})
 		.returning({ id: courses.id, slug: courses.slug })
 
-	revalidateAll()
+	revalidatePath('/')
+	revalidatePath('/admin')
+	invalidateCourseList()
+	invalidateCourse(created.id, [created.slug])
 	return { ok: true, data: created }
 }
 
@@ -155,8 +174,13 @@ export async function updateCourse(form: FormData): Promise<Result> {
 		.set({ code: code.value, name: name.value, slug, category })
 		.where(eq(courses.id, id))
 
-	revalidateAll()
+	// The list (code/name/category/order) and the course itself changed. A slug
+	// change must invalidate both the old and new slug caches.
+	revalidatePath('/')
+	revalidatePath('/admin')
 	revalidatePath(`/courses/${existing.slug}`)
+	invalidateCourseList()
+	invalidateCourse(id, [existing.slug, slug])
 	return { ok: true, data: undefined }
 }
 
@@ -166,10 +190,23 @@ export async function deleteCourse(form: FormData): Promise<Result> {
 	const id = readText(form, 'id')
 	if (!isUuid(id)) return fieldError('id', 'Unknown course.')
 
+	// Read the slug before deleting so the (now-removed) course's cached page
+	// and slug tag can be invalidated.
+	const [existing] = await db
+		.select({ slug: courses.slug })
+		.from(courses)
+		.where(eq(courses.id, id))
+		.limit(1)
+	if (!existing) return fieldError('id', 'That course no longer exists.')
+
 	// Deleting cascades to every folder and resource in the course.
 	await db.delete(courses).where(eq(courses.id, id))
 
-	revalidateAll()
+	revalidatePath('/')
+	revalidatePath('/admin')
+	revalidatePath(`/courses/${existing.slug}`)
+	invalidateCourseList()
+	invalidateCourse(id, [existing.slug])
 	return { ok: true, data: undefined }
 }
 
@@ -181,7 +218,9 @@ export async function reorderCourses(form: FormData): Promise<Result> {
 
 	await db.execute(buildSortOrderUpdate('courses', ids, null))
 
-	revalidateAll()
+	revalidatePath('/')
+	revalidatePath('/admin')
+	invalidateCourseList()
 	return { ok: true, data: undefined }
 }
 
@@ -251,7 +290,8 @@ export async function createFolder(
 			})
 			.returning({ id: folders.id })
 
-		revalidateCourse(course.slug)
+		revalidateCoursePaths(course.slug)
+		invalidateCourse(courseId, [course.slug])
 		return { ok: true, data: created }
 	} catch (error) {
 		const conflict = siblingNameError(error)
@@ -279,7 +319,8 @@ export async function renameFolder(form: FormData): Promise<Result> {
 
 	try {
 		await db.update(folders).set({ name: name.value }).where(eq(folders.id, id))
-		revalidateCourse(folder.courseSlug)
+		revalidateCoursePaths(folder.courseSlug)
+		invalidateCourse(folder.courseId, [folder.courseSlug])
 		return { ok: true, data: undefined }
 	} catch (error) {
 		const conflict = siblingNameError(error)
@@ -331,7 +372,8 @@ export async function moveFolder(form: FormData): Promise<Result> {
 
 	try {
 		await db.update(folders).set({ parentId }).where(eq(folders.id, id))
-		revalidateCourse(folder.courseSlug)
+		revalidateCoursePaths(folder.courseSlug)
+		invalidateCourse(folder.courseId, [folder.courseSlug])
 		return { ok: true, data: undefined }
 	} catch (error) {
 		const conflict = siblingNameError(error)
@@ -347,7 +389,7 @@ export async function deleteFolder(form: FormData): Promise<Result> {
 	if (!isUuid(id)) return fieldError('id', 'Unknown folder.')
 
 	const [folder] = await db
-		.select({ courseSlug: courses.slug })
+		.select({ courseId: folders.courseId, courseSlug: courses.slug })
 		.from(folders)
 		.innerJoin(courses, eq(courses.id, folders.courseId))
 		.where(eq(folders.id, id))
@@ -357,7 +399,8 @@ export async function deleteFolder(form: FormData): Promise<Result> {
 	// Removes the folder, its subfolders and their resources (DB trigger).
 	await db.delete(folders).where(eq(folders.id, id))
 
-	revalidateCourse(folder.courseSlug)
+	revalidateCoursePaths(folder.courseSlug)
+	invalidateCourse(folder.courseId, [folder.courseSlug])
 	return { ok: true, data: undefined }
 }
 
@@ -383,7 +426,8 @@ export async function reorderFolders(form: FormData): Promise<Result> {
 		})
 	)
 
-	revalidateCourse(course.slug)
+	revalidateCoursePaths(course.slug)
+	invalidateCourse(courseId, [course.slug])
 	return { ok: true, data: undefined }
 }
 
@@ -446,7 +490,8 @@ export async function createResource(
 		})
 		.returning({ id: resources.id })
 
-	revalidateCourse(course.slug)
+	revalidateCoursePaths(course.slug)
+	invalidateCourse(courseId, [course.slug])
 	return { ok: true, data: created }
 }
 
@@ -501,7 +546,8 @@ export async function updateResource(form: FormData): Promise<Result> {
 		})
 		.where(eq(resources.id, id))
 
-	revalidateCourse(existing.courseSlug)
+	revalidateCoursePaths(existing.courseSlug)
+	invalidateCourse(existing.courseId, [existing.courseSlug])
 	return { ok: true, data: undefined }
 }
 
@@ -512,7 +558,7 @@ export async function deleteResource(form: FormData): Promise<Result> {
 	if (!isUuid(id)) return fieldError('id', 'Unknown resource.')
 
 	const [existing] = await db
-		.select({ courseSlug: courses.slug })
+		.select({ courseId: resources.courseId, courseSlug: courses.slug })
 		.from(resources)
 		.innerJoin(courses, eq(courses.id, resources.courseId))
 		.where(eq(resources.id, id))
@@ -520,7 +566,8 @@ export async function deleteResource(form: FormData): Promise<Result> {
 	if (!existing) return fieldError('id', 'That resource no longer exists.')
 
 	await db.delete(resources).where(eq(resources.id, id))
-	revalidateCourse(existing.courseSlug)
+	revalidateCoursePaths(existing.courseSlug)
+	invalidateCourse(existing.courseId, [existing.courseSlug])
 	return { ok: true, data: undefined }
 }
 
@@ -546,6 +593,7 @@ export async function reorderResources(form: FormData): Promise<Result> {
 		})
 	)
 
-	revalidateCourse(course.slug)
+	revalidateCoursePaths(course.slug)
+	invalidateCourse(courseId, [course.slug])
 	return { ok: true, data: undefined }
 }

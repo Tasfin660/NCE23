@@ -22,6 +22,20 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+	experimental: {
+		/*
+		 * Public routes are dynamic (the course page reads a preference cookie),
+		 * so the router's dynamic client cache defaults to 0s and every revisit
+		 * re-runs the loading boundary. Retaining the rendered segment for 60s
+		 * makes switching between already-visited courses instant. Server data is
+		 * still cached/invalidated via tags in `lib/queries.ts` + admin actions.
+		 * `staleTimes` does not change back/forward caching or scroll restoration.
+		 */
+		staleTimes: {
+			dynamic: 60,
+			static: 300
+		}
+	},
 	async headers() {
 		return [{ source: '/:path*', headers: securityHeaders }]
 	}
